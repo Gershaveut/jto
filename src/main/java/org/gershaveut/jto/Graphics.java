@@ -23,6 +23,8 @@ public class Graphics {
     
     public Graphics(Terminal terminal) {
         this.terminal = terminal;
+        
+        terminal.handle(Terminal.Signal.WINCH, signal -> paint());
 
         display = new Display(terminal, true);
 
