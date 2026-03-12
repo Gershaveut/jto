@@ -2,14 +2,14 @@ package org.gershaveut.jto;
 
 import org.jline.terminal.Terminal;
 import org.jline.utils.AttributedString;
+import org.jline.utils.AttributedStringBuilder;
 import org.jline.utils.Display;
 
-import java.nio.CharBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Graphics {
-    private final char[][] graphics = new char[7680][4320];
+    private final AttributedString[][] graphics = new AttributedString[7680][4320];
 
     private final Terminal terminal;
     private final Display display;
@@ -18,34 +18,47 @@ public class Graphics {
         this.terminal = terminal;
 
         display = new Display(terminal, true);
+
+        drawRectangle(Point.from(0, 0), Point.from(graphics.length, graphics[0].length), new AttributedString(" "), false);
     }
 
-    public void drawRectangle(Point from, Point to, char c, boolean hollow) {
+    public void drawRectangle(Point from, Point to, AttributedString string, boolean hollow) {
         for (var i = from.getRows(); i < to.getRows(); i++) {
             for (var j = from.getColumns(); j < to.getColumns(); j++) {
-                graphics[i][j] = c;
+                graphics[j][i] = string;
             }
         }
 
         if (hollow) {
-            drawRectangle(from.add(Point.from(1, 1)), to.sub(Point.from(1, 1)), ' ', false);
+            drawRectangle(from.add(Point.from(1, 1)), to.sub(Point.from(1, 1)), new AttributedString(" "), false);
         }
     }
     
-    public void drawLabel(Point position, String label) {
+    public void drawLabel(Point position, AttributedString label) {
         for (var i = position.getRows(); i < label.length() + position.getRows(); i++) {
-            graphics[i][position.getColumns()] = label.charAt(i - position.getRows());
+            var charAt = i - position.getRows();
+            
+            graphics[position.getColumns()][i] = new AttributedString(String.valueOf(label.charAt(charAt)), label.styleAt(charAt));
         }
     }
 
     public void paint() {
         List<AttributedString> lines = new ArrayList<>();
 
-        for (int i = 0; i < terminal.getHeight(); i++) {
-            lines.add(new AttributedString(CharBuffer.wrap(graphics[i]), 0, terminal.getWidth()));
+        var height = terminal.getHeight();
+        var width = terminal.getWidth();
+        
+        for (int j = 0; j < height; j++) {
+            var line = new AttributedStringBuilder();
+            
+            for (int i = 0; i < width; i++) {
+                line.append(graphics[j][i]);
+            }
+
+            lines.add(line.toAttributedString());
         }
 
-        display.resize(terminal.getHeight(), terminal.getWidth());
+        display.resize(height, width);
         display.update(lines, 0);
     }
 }

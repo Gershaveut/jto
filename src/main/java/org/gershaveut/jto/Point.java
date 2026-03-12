@@ -3,19 +3,19 @@ package org.gershaveut.jto;
 import org.jline.terminal.Size;
 
 public class Point extends Size {
-    public Point(int row, int columns) {
-       super(row, columns); 
+    public Point(int columns, int rows) {
+       super(columns, rows); 
     }
     
     public Point add(Point point) {
-        return new Point(getRows() + point.getRows(), getColumns() + point.getColumns());
+        return Point.from(getColumns() + point.getColumns(), getRows() + point.getRows());
     }
 
     public Point sub(Point point) {
-        return new Point(getRows() - point.getRows(), getColumns() - point.getColumns());
+        return Point.from(getColumns() - point.getColumns(), getRows() - point.getRows());
     }
     
-    public static Point from(int row, int columns) {
-        return new Point(row, columns);
+    public static Point from(int columns, int rows) {
+        return new Point(columns, rows);
     }
 }

@@ -1,11 +1,12 @@
 package org.gershaveut.jto.Component;
 
 import org.gershaveut.jto.Graphics;
+import org.jline.utils.AttributedString;
 
 public class Label extends Component {
-    private String text;
+    private AttributedString text;
     
-    public Label(String text) {
+    public Label(AttributedString text) {
         this.text = text;
     }
     
@@ -14,11 +15,11 @@ public class Label extends Component {
         graphics.drawLabel(getPosition(), text);
     }
     
-    public String getText() {
+    public AttributedString getText() {
         return text;
     }
 
-    public void setText(String text) {
+    public void setText(AttributedString text) {
         this.text = text;
     }
 }

@@ -3,6 +3,7 @@ package org.gershaveut.jto;
 import org.gershaveut.jto.Component.Container.Panel;
 import org.gershaveut.jto.Component.Label;
 import org.jline.terminal.TerminalBuilder;
+import org.jline.utils.AttributedString;
 
 import java.io.IOException;
 
@@ -12,12 +13,12 @@ public class JTO {
        
         var panel = new Panel();
         
-        panel.setPosition(Point.from(5, 5));
-        panel.setSize(Point.from(10, 15));
+        panel.setPosition(Point.from(0, 0));
+        panel.setSize(Point.from(5, 10));
        
-        var label = new Label("Test");
+        var label = new Label(new AttributedString("Test"));
         
-        label.setPosition(Point.from(10, 4));
+        label.setPosition(Point.from(2, 3));
 
         panel.addComponent(label);
         application.addComponent(panel);
