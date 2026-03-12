@@ -12,10 +12,12 @@ public class TApplication extends Container {
     }
     
     public void run() {
+        drawComponent(this);
+        
+        graphics.paint();
+        
         while (true) {
-            drawComponent(this);
-
-            graphics.paint();
+            
         }
     }
 

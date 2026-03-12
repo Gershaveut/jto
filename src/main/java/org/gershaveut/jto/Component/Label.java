@@ -12,6 +12,8 @@ public class Label extends Component {
     
     @Override
     public void paint(Graphics graphics) {
+        super.paint(graphics);
+        
         graphics.drawLabel(getPosition(), text);
     }
     

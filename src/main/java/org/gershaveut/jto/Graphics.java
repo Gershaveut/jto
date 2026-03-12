@@ -3,34 +3,53 @@ package org.gershaveut.jto;
 import org.jline.terminal.Terminal;
 import org.jline.utils.AttributedString;
 import org.jline.utils.AttributedStringBuilder;
+import org.jline.utils.AttributedStyle;
 import org.jline.utils.Display;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 public class Graphics {
-    private final AttributedString[][] graphics = new AttributedString[7680][4320];
+    public static final AttributedString EMPTY_STRING = new AttributedString(" ");
+    
+    private final AttributedString[][] buffer = new AttributedString[7680][4320];
 
     private final Terminal terminal;
     private final Display display;
 
+    private @Nullable AttributedStyle writeStyle;
+    
     public Graphics(Terminal terminal) {
         this.terminal = terminal;
 
         display = new Display(terminal, true);
 
-        drawRectangle(Point.from(0, 0), Point.from(graphics.length, graphics[0].length), new AttributedString(" "), false);
+        drawRectangle(Point.from(0, 0), Point.from(buffer.length, buffer[0].length), EMPTY_STRING, false);
+    }
+    
+    private void writeBuffer(int j, int i, AttributedString string) {
+        if (writeStyle != null) {
+            string = string.styleMatches(Pattern.compile(".*"), writeStyle);
+        }
+        
+        buffer[j][i] = string;
+    }
+    
+    public void setWriteStyle(@Nullable AttributedStyle style) {
+        writeStyle = style;
     }
 
     public void drawRectangle(Point from, Point to, AttributedString string, boolean hollow) {
         for (var i = from.getRows(); i < to.getRows(); i++) {
             for (var j = from.getColumns(); j < to.getColumns(); j++) {
-                graphics[j][i] = string;
+                writeBuffer(j, i, string);
             }
         }
 
         if (hollow) {
-            drawRectangle(from.add(Point.from(1, 1)), to.sub(Point.from(1, 1)), new AttributedString(" "), false);
+            drawRectangle(from.add(Point.from(1, 1)), to.sub(Point.from(1, 1)), EMPTY_STRING, false);
         }
     }
     
@@ -38,7 +57,7 @@ public class Graphics {
         for (var i = position.getRows(); i < label.length() + position.getRows(); i++) {
             var charAt = i - position.getRows();
             
-            graphics[position.getColumns()][i] = new AttributedString(String.valueOf(label.charAt(charAt)), label.styleAt(charAt));
+            writeBuffer(position.getColumns(), i, new AttributedString(String.valueOf(label.charAt(charAt)), label.styleAt(charAt)));
         }
     }
 
@@ -52,7 +71,7 @@ public class Graphics {
             var line = new AttributedStringBuilder();
             
             for (int i = 0; i < width; i++) {
-                line.append(graphics[j][i]);
+                line.append(buffer[j][i]);
             }
 
             lines.add(line.toAttributedString());

@@ -6,6 +6,8 @@ import org.jline.utils.AttributedString;
 public class Panel extends Container {
     @Override
     public void paint(Graphics graphics) {
-       graphics.drawRectangle(getPosition(), getPosition().add(getSize()), new AttributedString("#"), true); 
+        super.paint(graphics);
+        
+        graphics.drawRectangle(getPosition(), getPosition().add(getSize()), new AttributedString("#"), true); 
     }
 }

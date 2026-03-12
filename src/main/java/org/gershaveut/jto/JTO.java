@@ -4,6 +4,7 @@ import org.gershaveut.jto.Component.Container.Panel;
 import org.gershaveut.jto.Component.Label;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.AttributedString;
+import org.jline.utils.AttributedStyle;
 
 import java.io.IOException;
 
@@ -15,6 +16,7 @@ public class JTO {
         
         panel.setPosition(Point.from(0, 0));
         panel.setSize(Point.from(5, 10));
+        panel.setStyle(new AttributedStyle(AttributedStyle.CYAN, 0));
        
         var label = new Label(new AttributedString("Test"));
         
