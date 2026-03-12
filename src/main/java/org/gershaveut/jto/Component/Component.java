@@ -1,19 +1,47 @@
 package org.gershaveut.jto.Component;
 
+import org.gershaveut.jto.Component.Container.Container;
 import org.gershaveut.jto.Graphics;
 import org.gershaveut.jto.Point;
+import org.gershaveut.jto.TApplication;
 import org.jline.utils.AttributedStyle;
+import org.jspecify.annotations.Nullable;
+
 
 public abstract class Component {
     private Point position;
     private Point size;
+
+    private @Nullable Container parent;
+
+    private boolean focusable;
+
+    private boolean focused;
     
     private AttributedStyle style;
+
+    private AttributedStyle focusStyle = new AttributedStyle(AttributedStyle.YELLOW, 0);
+    
+    public Component(boolean focusable) {
+        this.focusable = focusable;
+    }
     
     public void paint(Graphics graphics) {
         graphics.setWriteStyle(style);
-    };
+    }
+    
+    public void focusPaint(Graphics graphics) {
+        var tempStyle = style;
+        style = focusStyle;
+        
+        paint(graphics);
+        
+        style = tempStyle;
+    }
 
+    public void onKeyPressed(char key) {
+    }
+    
     public Point getPosition() {
         return position;
     }
@@ -37,5 +65,57 @@ public abstract class Component {
 
     public void setStyle(AttributedStyle style) {
         this.style = style;
+    }
+
+    public boolean isFocusable() {
+        return focusable;
+    }
+
+    public void setFocusable(boolean focusable) {
+        this.focusable = focusable;
+    }
+
+    public boolean isFocused() {
+        return focused;
+    }
+
+    public void requestFocus() {
+        this.focused = focusable;
+        
+        if (focused) {
+            var parent = getParent();
+            
+            while (true) {
+                if (parent instanceof TApplication) {
+                    ((TApplication) parent).requestFocus(this);
+                    
+                    break;
+                } else if (parent != null) {
+                    parent = parent.getParent();
+                } else {
+                    throw new RuntimeException("TApplication don't run");
+                }
+            }
+        }
+    }
+    
+    public void removeFocus() {
+        this.focused = false;
+    }
+
+    public AttributedStyle getFocusStyle() {
+        return focusStyle;
+    }
+
+    public void setFocusStyle(AttributedStyle focusStyle) {
+        this.focusStyle = focusStyle;
+    }
+
+    public @Nullable Container getParent() {
+        return parent;
+    }
+
+    public void setParent(@Nullable Container parent) {
+        this.parent = parent;
     }
 }

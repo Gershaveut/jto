@@ -7,6 +7,8 @@ public class Label extends Component {
     private AttributedString text;
     
     public Label(AttributedString text) {
+        super(false);
+        
         this.text = text;
     }
     
