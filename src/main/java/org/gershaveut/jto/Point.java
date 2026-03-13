@@ -1,21 +1,36 @@
 package org.gershaveut.jto;
 
-import org.jline.terminal.Size;
 
-public class Point extends Size {
-    public Point(int columns, int rows) {
-       super(columns, rows); 
+public class Point {
+    private int x;
+    private int y;
+    
+    public Point(int x, int y) {
+        this.x = x;
+        this.y = y;
     }
     
     public Point add(Point point) {
-        return Point.from(getColumns() + point.getColumns(), getRows() + point.getRows());
+        return new Point(x + point.x, y + point.y);
     }
 
     public Point sub(Point point) {
-        return Point.from(getColumns() - point.getColumns(), getRows() - point.getRows());
+        return new Point(x - point.x, y - point.y);
     }
     
-    public static Point from(int columns, int rows) {
-        return new Point(columns, rows);
+    public int getX() {
+        return x;
+    }
+
+    public void setX(int x) {
+        this.x = x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public void setY(int y) {
+        this.y = y;
     }
 }

@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 public class Graphics {
     public static final AttributedString EMPTY_STRING = new AttributedString(" ");
     
-    private final AttributedString[][] buffer = new AttributedString[7680][4320];
+    private final AttributedString[][] buffer = new AttributedString[4320][7680];
 
     private final Terminal terminal;
     private final Display display;
@@ -28,15 +28,19 @@ public class Graphics {
 
         display = new Display(terminal, true);
 
-        drawRectangle(Point.from(0, 0), Point.from(buffer.length, buffer[0].length), EMPTY_STRING, false);
+        clearBuffer();
     }
-    
-    private void writeBuffer(int j, int i, AttributedString string) {
+
+    private void clearBuffer() {
+        drawRectangle(new Point(0, 0), new Point(buffer[0].length, buffer.length), EMPTY_STRING, false);
+    }
+
+    private void writeBuffer(int i, int j, AttributedString string) {
         if (writeStyle != null) {
             string = string.styleMatches(Pattern.compile(".*"), writeStyle);
         }
         
-        buffer[j][i] = string;
+        buffer[i][j] = string;
     }
     
     public void setWriteStyle(@Nullable AttributedStyle style) {
@@ -44,36 +48,36 @@ public class Graphics {
     }
 
     public void drawRectangle(Point from, Point to, AttributedString string, boolean hollow) {
-        for (var i = from.getRows(); i < to.getRows(); i++) {
-            for (var j = from.getColumns(); j < to.getColumns(); j++) {
-                writeBuffer(j, i, string);
+        for (var i = from.getY(); i < to.getY(); i++) {
+            for (var j = from.getX(); j < to.getX(); j++) {
+                writeBuffer(i, j, string);
             }
         }
 
         if (hollow) {
-            drawRectangle(from.add(Point.from(1, 1)), to.sub(Point.from(1, 1)), EMPTY_STRING, false);
+            drawRectangle(from.add(new Point(1, 1)), to.sub(new Point(1, 1)), EMPTY_STRING, false);
         }
     }
     
     public void drawLabel(Point position, AttributedString label) {
-        for (var i = position.getRows(); i < label.length() + position.getRows(); i++) {
-            var charAt = i - position.getRows();
+        for (var j = position.getX(); j < label.length() + position.getX(); j++) {
+            var charAt = j - position.getX();
             
-            writeBuffer(position.getColumns(), i, new AttributedString(String.valueOf(label.charAt(charAt)), label.styleAt(charAt)));
+            writeBuffer(position.getY(), j, new AttributedString(String.valueOf(label.charAt(charAt)), label.styleAt(charAt)));
         }
     }
 
     public void paint() {
         List<AttributedString> lines = new ArrayList<>();
 
-        var height = terminal.getHeight();
         var width = terminal.getWidth();
+        var height = terminal.getHeight();
         
-        for (int j = 0; j < height; j++) {
+        for (int i = 0; i < height; i++) {
             var line = new AttributedStringBuilder();
             
-            for (int i = 0; i < width; i++) {
-                line.append(buffer[j][i]);
+            for (int j = 0; j < width; j++) {
+                line.append(buffer[i][j]);
             }
 
             lines.add(line.toAttributedString());
@@ -81,5 +85,7 @@ public class Graphics {
 
         display.resize(height, width);
         display.update(lines, 0);
+        
+        clearBuffer();
     }
 }

@@ -5,8 +5,10 @@ import org.gershaveut.jto.Component.Container.Container;
 import org.jline.terminal.Terminal;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Stack;
+import java.util.stream.Collectors;
 
 public class TApplication extends Container {
     private final Terminal terminal;
@@ -33,9 +35,18 @@ public class TApplication extends Container {
             var key = (char) c;
             
             if (key == 't') {
-                var index = components.indexOf(components.stream().filter(Component::isFocused).findFirst().orElse(components.get(0))) + 1;
-                
-                components.get(Math.min(index, components.size())).requestFocus();
+                var focusableList = components.stream().filter(Component::isFocusable).collect(Collectors.toList());
+
+                if (focusableList.isEmpty()) return;
+
+                int nextIndex = focusableList.stream()
+                        .filter(Component::isFocused)
+                        .findFirst()
+                        .map(focusableList::indexOf)
+                        .map(i -> (i + 1) % focusableList.size())
+                        .orElse(0);
+
+                focusableList.get(nextIndex).requestFocus();
             } else {
                 components.stream().filter(Component::isFocused).forEach(component -> component.onKeyPressed(key));
             }
@@ -54,9 +65,9 @@ public class TApplication extends Container {
         repaint();
     }
     
-    private void repaint() {
+    public void repaint() {
         getAllComponents().forEach(component -> {
-            if (isFocused()) {
+            if (component.isFocused()) {
                 component.focusPaint(graphics);
             } else {
                 component.paint(graphics);

@@ -4,10 +4,8 @@ package org.gershaveut.jto.Component;
 public abstract class AbstractButton extends Component {
     private ActionListener action;
     
-    public AbstractButton(ActionListener action) {
+    public AbstractButton() {
         super(true);
-        
-        this.action = action;
     }
     
     @Override

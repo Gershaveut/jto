@@ -20,7 +20,7 @@ public abstract class Component {
     
     private AttributedStyle style;
 
-    private AttributedStyle focusStyle = new AttributedStyle(AttributedStyle.YELLOW, 0);
+    private AttributedStyle focusStyle = AttributedStyle.DEFAULT.background(AttributedStyle.WHITE).foreground(AttributedStyle.BLACK);
     
     public Component(boolean focusable) {
         this.focusable = focusable;
@@ -37,6 +37,10 @@ public abstract class Component {
         paint(graphics);
         
         style = tempStyle;
+    }
+    
+    public void requestRepaint() {
+        getTApplication().repaint();
     }
 
     public void onKeyPressed(char key) {
@@ -83,22 +87,24 @@ public abstract class Component {
         this.focused = focusable;
         
         if (focused) {
-            var parent = getParent();
-            
-            while (true) {
-                if (parent instanceof TApplication) {
-                    ((TApplication) parent).requestFocus(this);
-                    
-                    break;
-                } else if (parent != null) {
-                    parent = parent.getParent();
-                } else {
-                    throw new RuntimeException("TApplication don't run");
-                }
+            getTApplication().requestFocus(this);
+        }
+    }
+
+    private TApplication getTApplication() {
+        var parent = getParent();
+
+        while (true) {
+            if (parent instanceof TApplication) {
+                return (TApplication) parent;
+            } else if (parent != null) {
+                parent = parent.getParent();
+            } else {
+                throw new RuntimeException("TApplication not found");
             }
         }
     }
-    
+
     public void removeFocus() {
         this.focused = false;
     }

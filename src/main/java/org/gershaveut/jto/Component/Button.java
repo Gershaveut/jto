@@ -6,9 +6,7 @@ import org.jline.utils.AttributedString;
 public class Button extends AbstractButton {
     private AttributedString text;
     
-    public Button(AttributedString text, ActionListener action) {
-        super(action);
-        
+    public Button(AttributedString text) {
         this.text = text;
     }
     

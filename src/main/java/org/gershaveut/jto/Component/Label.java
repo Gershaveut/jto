@@ -25,5 +25,6 @@ public class Label extends Component {
 
     public void setText(AttributedString text) {
         this.text = text;
+        requestRepaint();
     }
 }

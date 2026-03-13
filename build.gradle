@@ -14,6 +14,8 @@ repositories {
 dependencies {
     implementation 'org.jspecify:jspecify:1.0.0'
     implementation 'org.jline:jline:4.0.4:jdk11'
+
+    //runtimeOnly 'org.jetbrains.jediterm:jediterm-core:3.61'
 }
 
 application {

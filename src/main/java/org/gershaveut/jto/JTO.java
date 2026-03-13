@@ -7,30 +7,40 @@ import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.AttributedString;
 import org.jline.utils.AttributedStyle;
 
-import java.io.IOException;
+import java.util.concurrent.atomic.AtomicInteger;
+
 
 public class JTO {
     public static void main(String[] args) throws Exception {
         var application = new TApplication(TerminalBuilder.terminal());
-       
-        var panel = new Panel();
-        
-        panel.setPosition(Point.from(0, 0));
-        panel.setSize(Point.from(5, 10));
-        panel.setStyle(new AttributedStyle(AttributedStyle.CYAN, 0));
-       
-        var label = new Label(new AttributedString("Test"));
-        
-        label.setPosition(Point.from(2, 3));
 
+        var panel = new Panel();
+        var label = new Label(new AttributedString("Number", AttributedStyle.BOLD));
+        var numberLabel = new Label(new AttributedString("0", AttributedStyle.BOLD));
+
+        var buttonPlus = new Button(new AttributedString("+", AttributedStyle.DEFAULT.foreground(AttributedStyle.GREEN)));
+        var buttonMinus = new Button(new AttributedString("-", AttributedStyle.DEFAULT.foreground(AttributedStyle.RED)));
+
+        var number = new AtomicInteger();
+
+        buttonPlus.setAction(() -> numberLabel.setText(new AttributedString(String.valueOf(number.getAndIncrement()))));
+        buttonMinus.setAction(() -> numberLabel.setText(new AttributedString(String.valueOf(number.getAndDecrement()))));
+      
+        panel.setPosition(new Point(1, 1));
+        panel.setSize(new Point(14, 8));
+
+        label.setPosition(new Point(5, 3));
+        numberLabel.setPosition(new Point(7, 5));
+        
+        buttonPlus.setPosition(new Point(11, 12));
+        buttonMinus.setPosition(new Point(4, 12));
+        
         panel.addComponent(label);
+        panel.addComponent(numberLabel);
+        panel.addComponent(buttonPlus);
+        panel.addComponent(buttonMinus);
+        
         application.addComponent(panel);
-        
-        var button = new Button(new AttributedString("Test Button"), () -> System.exit(0));
-        
-        button.setPosition(Point.from(15, 15));
-        
-        application.addComponent(button);
         
         application.run();
     }
