@@ -1,5 +1,6 @@
 package org.gershaveut.jto.Component;
 
+import com.googlecode.lanterna.input.KeyStroke;
 import org.gershaveut.jto.Component.Container.Container;
 import org.gershaveut.jto.Graphics;
 import org.gershaveut.jto.Point;
@@ -48,7 +49,7 @@ public abstract class Component {
         }
     }
 
-    public void onKeyPressed(char key) {
+    public void onKeyPressed(KeyStroke key) {
     }
     
     public Point getPosition() {

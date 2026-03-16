@@ -1,5 +1,7 @@
 package org.gershaveut.jto;
 
+import com.googlecode.lanterna.input.InputDecoder;
+import com.googlecode.lanterna.input.KeyType;
 import org.gershaveut.jto.Component.Component;
 import org.gershaveut.jto.Component.Container.Container;
 import org.jline.terminal.Terminal;
@@ -23,20 +25,18 @@ public class TApplication extends Container {
         repaint();
         
         terminal.enterRawMode();
-        var reader = terminal.reader();
+        var inputDecoder = new InputDecoder(terminal.reader());
+        inputDecoder.addProfile(new TKeyDecodingProfile());
         
         while (true) {
-            var c = reader.read();
-            if (c == -1) return;
+            var keyStroke = inputDecoder.getNextCharacter(true);
             
             var components = getAllVisibleComponents();
             
-            var key = (char) c;
-            
-            if (key == 't') {
+            if (keyStroke.getKeyType() == KeyType.Tab) {
                 var focusableList = components.stream().filter(Component::isFocusable).collect(Collectors.toList());
 
-                if (focusableList.isEmpty()) return;
+                if (focusableList.isEmpty()) continue;
 
                 int nextIndex = focusableList.stream()
                         .filter(Component::isFocused)
@@ -47,7 +47,7 @@ public class TApplication extends Container {
 
                 focusableList.get(nextIndex).requestFocus();
             } else {
-                components.stream().filter(Component::isFocused).forEach(component -> component.onKeyPressed(key));
+                components.stream().filter(Component::isFocused).forEach(component -> component.onKeyPressed(keyStroke));
             }
         }
     }
