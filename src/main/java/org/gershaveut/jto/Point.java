@@ -1,6 +1,8 @@
 package org.gershaveut.jto;
 
 
+import org.apache.commons.math3.geometry.euclidean.twod.Vector2D;
+
 public class Point {
     private int x;
     private int y;
@@ -16,6 +18,10 @@ public class Point {
 
     public Point sub(Point point) {
         return new Point(x - point.x, y - point.y);
+    }
+   
+    public Vector2D toVector2D() {
+        return new Vector2D(x, y);
     }
     
     public int getX() {

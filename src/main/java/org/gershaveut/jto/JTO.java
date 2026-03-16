@@ -3,6 +3,7 @@ package org.gershaveut.jto;
 import org.gershaveut.jto.Component.Button;
 import org.gershaveut.jto.Component.Container.Panel;
 import org.gershaveut.jto.Component.Label;
+import org.gershaveut.jto.Component.TextField;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.AttributedString;
 import org.jline.utils.AttributedStyle;
@@ -41,6 +42,13 @@ public class JTO {
         application.addComponent(panel);
         application.addComponent(buttonPlus);
         application.addComponent(buttonMinus);
+        
+        var textField = new TextField();
+        
+        textField.setPosition(new Point(10, 10));
+        textField.setSize(new Point(5, 1));
+        
+        application.addComponent(textField);
         
         application.run();
     }

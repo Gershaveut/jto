@@ -13,17 +13,17 @@ import java.util.regex.Pattern;
 
 public class Graphics {
     public static final AttributedString EMPTY_STRING = new AttributedString(" ");
-    
+
     private final AttributedString[][] buffer = new AttributedString[4320][7680];
 
     private final Terminal terminal;
     private final Display display;
 
     private @Nullable AttributedStyle writeStyle;
-    
+
     public Graphics(Terminal terminal) {
         this.terminal = terminal;
-        
+
         terminal.handle(Terminal.Signal.WINCH, signal -> paint());
 
         display = new Display(terminal, true);
@@ -40,10 +40,10 @@ public class Graphics {
         if (writeStyle != null) {
             string = string.styleMatches(Pattern.compile(".*"), writeStyle);
         }
-        
+
         buffer[i][j] = string;
     }
-    
+
     public void setWriteStyle(@Nullable AttributedStyle style) {
         writeStyle = style;
     }
@@ -59,12 +59,25 @@ public class Graphics {
             drawRectangle(from.add(new Point(1, 1)), to.sub(new Point(1, 1)), EMPTY_STRING, false);
         }
     }
-    
+
     public void drawLabel(Point position, AttributedString label) {
         for (var j = position.getX(); j < label.length() + position.getX(); j++) {
             var charAt = j - position.getX();
-            
+
             writeBuffer(position.getY(), j, new AttributedString(String.valueOf(label.charAt(charAt)), label.styleAt(charAt)));
+        }
+    }
+
+    public void drawLine(Point from, Point to, AttributedString string) {
+        var start = from.toVector2D();
+        var end = to.toVector2D();
+
+        var vectorDirection = end.subtract(start).normalize();
+
+        while (start.distance(end) > 0.5) {
+            writeBuffer((int) Math.floor(start.getY()), (int) Math.floor(start.getX()), string);
+
+            start = start.add(vectorDirection);
         }
     }
 
@@ -73,10 +86,10 @@ public class Graphics {
 
         var width = terminal.getWidth();
         var height = terminal.getHeight();
-        
+
         for (int i = 0; i < height; i++) {
             var line = new AttributedStringBuilder();
-            
+
             for (int j = 0; j < width; j++) {
                 line.append(buffer[i][j]);
             }
@@ -86,7 +99,7 @@ public class Graphics {
 
         display.resize(height, width);
         display.update(lines, 0);
-        
+
         clearBuffer();
     }
 }
