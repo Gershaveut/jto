@@ -32,6 +32,7 @@ public class Graphics {
     }
 
     private void clearBuffer() {
+        writeStyle = null;
         drawRectangle(new Point(0, 0), new Point(buffer[0].length, buffer.length), EMPTY_STRING, false);
     }
 

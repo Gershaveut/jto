@@ -38,8 +38,6 @@ public class JTO {
         panel.addComponent(label);
         panel.addComponent(numberLabel);
        
-        panel.setVisible(false);
-        
         application.addComponent(panel);
         application.addComponent(buttonPlus);
         application.addComponent(buttonMinus);
