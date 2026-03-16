@@ -37,10 +37,12 @@ public class JTO {
         
         panel.addComponent(label);
         panel.addComponent(numberLabel);
-        panel.addComponent(buttonPlus);
-        panel.addComponent(buttonMinus);
+       
+        panel.setVisible(false);
         
         application.addComponent(panel);
+        application.addComponent(buttonPlus);
+        application.addComponent(buttonMinus);
         
         application.run();
     }

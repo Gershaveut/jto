@@ -7,19 +7,20 @@ import org.gershaveut.jto.TApplication;
 import org.jline.utils.AttributedStyle;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Objects;
+
 
 public abstract class Component {
     private Point position;
     private Point size;
+    private boolean visible = true;
 
     private @Nullable Container parent;
 
     private boolean focusable;
-
     private boolean focused;
     
     private AttributedStyle style;
-
     private AttributedStyle focusStyle = AttributedStyle.DEFAULT.background(AttributedStyle.WHITE).foreground(AttributedStyle.BLACK);
     
     public Component(boolean focusable) {
@@ -40,7 +41,11 @@ public abstract class Component {
     }
     
     public void requestRepaint() {
-        getTApplication().repaint();
+        var application = getTApplication();
+       
+        if (application != null) {
+            application.repaint();
+        }
     }
 
     public void onKeyPressed(char key) {
@@ -87,11 +92,11 @@ public abstract class Component {
         this.focused = focusable;
         
         if (focused) {
-            getTApplication().requestFocus(this);
+            Objects.requireNonNull(getTApplication()).requestFocus(this);
         }
     }
 
-    private TApplication getTApplication() {
+    private @Nullable TApplication getTApplication() {
         var parent = getParent();
 
         while (true) {
@@ -100,7 +105,7 @@ public abstract class Component {
             } else if (parent != null) {
                 parent = parent.getParent();
             } else {
-                throw new RuntimeException("TApplication not found");
+                return null;
             }
         }
     }
@@ -123,5 +128,14 @@ public abstract class Component {
 
     public void setParent(@Nullable Container parent) {
         this.parent = parent;
+    }
+
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+        requestRepaint();
     }
 }

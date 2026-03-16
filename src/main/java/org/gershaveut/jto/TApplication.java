@@ -5,7 +5,6 @@ import org.gershaveut.jto.Component.Container.Container;
 import org.jline.terminal.Terminal;
 
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Stack;
 import java.util.stream.Collectors;
@@ -30,7 +29,7 @@ public class TApplication extends Container {
             var c = reader.read();
             if (c == -1) return;
             
-            var components = getAllComponents();
+            var components = getAllVisibleComponents();
             
             var key = (char) c;
             
@@ -56,7 +55,7 @@ public class TApplication extends Container {
     public void requestFocus(Component component) {
         if (!component.isFocusable()) return;
         
-        getAllComponents().forEach(component1 -> {
+        getAllVisibleComponents().forEach(component1 -> {
             if (component1 != component) {
                 component1.removeFocus();
             }
@@ -66,7 +65,9 @@ public class TApplication extends Container {
     }
     
     public void repaint() {
-        getAllComponents().forEach(component -> {
+        getAllVisibleComponents().forEach(component -> {
+            if (!component.isVisible()) return;
+            
             if (component.isFocused()) {
                 component.focusPaint(graphics);
             } else {
@@ -77,7 +78,7 @@ public class TApplication extends Container {
         graphics.paint();
     }
     
-    private List<Component> getAllComponents() {
+    private List<Component> getAllVisibleComponents() {
         var result = new ArrayList<Component>();
         
         Stack<Component> stack = new Stack<>();
@@ -87,7 +88,12 @@ public class TApplication extends Container {
             var component = stack.pop();
 
             if (component instanceof Container) {
-                ((Container) component).getComponents().forEach(stack::push);
+                var container = ((Container) component);
+               
+                if (!container.isVisible())
+                    continue;
+                    
+                container.getComponents().forEach(stack::push);
             }
             
             result.add(component);
