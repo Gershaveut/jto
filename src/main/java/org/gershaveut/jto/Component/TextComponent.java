@@ -3,15 +3,17 @@ package org.gershaveut.jto.Component;
 import com.googlecode.lanterna.input.KeyStroke;
 import com.googlecode.lanterna.input.KeyType;
 
-public abstract class TextComponent extends Component {
+public abstract class TextComponent extends Component implements KeyboardListener {
     private String text = "";
     
     public TextComponent() {
         super(true);
+        
+        this.addKeyboardListener(this);
     }
 
     @Override
-    public void onKeyPressed(KeyStroke key) {
+    public void onKeyPress(KeyStroke key) {
         if (key.getKeyType() == KeyType.Backspace) {
             if (!text.isEmpty())
                 setText(text.substring(0, text.length() - 1)); 
@@ -37,4 +39,7 @@ public abstract class TextComponent extends Component {
         
         return text.substring(text.length() - max);
     }
+    
+    public void onKeyDown(KeyStroke key) {}
+    public void onKeyUp(KeyStroke key) {}
 }

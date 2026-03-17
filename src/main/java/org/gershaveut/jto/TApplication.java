@@ -9,9 +9,12 @@ import org.jline.terminal.Terminal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 public class TApplication extends Container {
+    private final static double NANO_TO_BASE = 1.0e9;
+    
     private final Terminal terminal;
     private final Graphics graphics;
    
@@ -25,10 +28,23 @@ public class TApplication extends Container {
         repaint();
         
         terminal.enterRawMode();
-        var inputDecoder = new InputDecoder(terminal.reader());
+        var reader = terminal.reader();
+        var inputDecoder = new InputDecoder(reader);
         inputDecoder.addProfile(new TKeyDecodingProfile());
+
+        AtomicBoolean keyDown = new AtomicBoolean(false);
+        long last = 0;
         
         while (true) {
+            long time = System.nanoTime();
+
+            long diff = time - last;
+            last = time;
+            
+            if (diff / NANO_TO_BASE > 0.2) {
+                keyDown.set(false);
+            }
+            
             var keyStroke = inputDecoder.getNextCharacter(true);
             
             var components = getAllVisibleComponents();
@@ -47,7 +63,16 @@ public class TApplication extends Container {
 
                 focusableList.get(nextIndex).requestFocus();
             } else {
-                components.stream().filter(Component::isFocused).forEach(component -> component.onKeyPressed(keyStroke));
+                components.stream().filter(Component::isFocused).forEach(component -> component.getKeyboardListeners().forEach(keyboardListener -> {
+                    if (!keyDown.get()) {
+                        keyDown.set(true);
+
+                        keyboardListener.onKeyDown(keyStroke);
+                    }
+                    
+                    keyboardListener.onKeyPress(keyStroke);
+                    keyboardListener.onKeyUp(keyStroke);
+                }));
             }
         }
     }

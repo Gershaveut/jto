@@ -1,6 +1,5 @@
 package org.gershaveut.jto.Component;
 
-import com.googlecode.lanterna.input.KeyStroke;
 import org.gershaveut.jto.Component.Container.Container;
 import org.gershaveut.jto.Graphics;
 import org.gershaveut.jto.Point;
@@ -8,10 +7,16 @@ import org.gershaveut.jto.TApplication;
 import org.jline.utils.AttributedStyle;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.EventListener;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 public abstract class Component {
+    private final List<EventListener> listeners = new ArrayList<>();
+    
     private Point position;
     private Point size;
     private boolean visible = true;
@@ -49,9 +54,6 @@ public abstract class Component {
         }
     }
 
-    public void onKeyPressed(KeyStroke key) {
-    }
-    
     public Point getPosition() {
         return position;
     }
@@ -138,5 +140,17 @@ public abstract class Component {
     public void setVisible(boolean visible) {
         this.visible = visible;
         requestRepaint();
+    }
+   
+    public <T extends EventListener> List<T> getListeners(Class<T> listenerType) {
+       return listeners.stream().filter(listenerType::isInstance).map(listenerType::cast).collect(Collectors.toList());
+    }
+    
+    public void addKeyboardListener(KeyboardListener keyboardListener) {
+        listeners.add(keyboardListener);
+    }
+    
+    public List<KeyboardListener> getKeyboardListeners() {
+        return getListeners(KeyboardListener.class);
     }
 }
