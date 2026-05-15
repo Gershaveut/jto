@@ -20,7 +20,8 @@ public abstract class AbstractButton extends Component implements KeyboardListen
     }
     
     public void actionPerformed() {
-        action.actionPerformed();
+        if (action != null)
+            action.actionPerformed();
     }
 
     public void setAction(ActionListener action) {

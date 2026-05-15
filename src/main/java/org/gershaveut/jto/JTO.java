@@ -1,6 +1,7 @@
 package org.gershaveut.jto;
 
 import org.gershaveut.jto.Component.Button;
+import org.gershaveut.jto.Component.ToggleButton;
 import org.gershaveut.jto.Component.Container.Panel;
 import org.gershaveut.jto.Component.Label;
 import org.gershaveut.jto.Component.TextField;
@@ -48,6 +49,12 @@ public class JTO {
         textField.setPosition(new Point(10, 10));
         textField.setSize(new Point(5, 1));
         
+        var buttonToggle = new ToggleButton(new AttributedString("Toggle"));
+
+        buttonToggle.setPosition(new Point(11, 14));
+
+        application.addComponent(buttonToggle);
+
         application.addComponent(textField);
         
         application.run();
